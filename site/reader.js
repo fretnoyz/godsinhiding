@@ -135,7 +135,7 @@
         ticking = false;
         var p = currentParagraph();
         document.body.classList.toggle("reading", window.pageYOffset > 240);
-        if (!p) return;
+        if (!p || (window.GIH && window.GIH.listening)) return;
         var idx = Number(p.dataset.p);
         store.pos[num] = idx;
         var atEnd = window.innerHeight + window.pageYOffset >= document.body.scrollHeight - 80;

@@ -101,6 +101,7 @@
       '<span class="lb-rates">' + RATES.map(function (r) {
         return '<button type="button" data-rate="' + r + '">' + (r === 1 ? "1×" : r + "×") + "</button>";
       }).join("") + "</span>" +
+      '<button class="lb-follow" type="button" hidden>Follow the voice</button>' +
       '<button class="lb-close" type="button" aria-label="Stop reading aloud">✕</button>' +
     "</div>" +
     '<div class="lb-next" hidden></div>';
@@ -108,6 +109,8 @@
   var playBtn = bar.querySelector(".lb-play");
   var status = bar.querySelector(".lb-status");
   var nextBox = bar.querySelector(".lb-next");
+  var followBtn = bar.querySelector(".lb-follow");
+  followBtn.addEventListener("click", function () { setFollowing(true); });
 
   function showRates() {
     var r = store.settings.rate || 1;
@@ -165,6 +168,94 @@
     if (r.top < 60 || r.bottom > bottomLimit) G.scrollToParagraph(p, true);
   }
 
+  /* ---------------------------------------------------------- read-along scrolling
+     The page glides so the line being spoken stays at a steady height, like a
+     teleprompter. Browsers that report each word as it is spoken let us follow
+     exactly; otherwise we estimate from the reading speed. If the reader scrolls
+     away, we stop following until they tap "Follow the voice" or scroll back. */
+  var LINE = 0.38;            // where the spoken line sits, as a share of the screen height
+  var follow = { p: null, total: 1, base: 0, len: 0, at: 0, bAt: 0, bChar: 0, anchor: null };
+  var following = true, glideY = null, ownScrollAt = 0, raf = null;
+
+  function textPoint(p, frac) {
+    var want = Math.max(0, Math.min(1, frac)) * p.textContent.length;
+    var walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, null);
+    var n, seen = 0, last = null;
+    while ((n = walker.nextNode())) {
+      last = n;
+      if (seen + n.length >= want) {
+        var r = document.createRange();
+        var o = Math.min(n.length - 1, Math.max(0, Math.floor(want - seen)));
+        if (o < 0) break;
+        r.setStart(n, o); r.setEnd(n, Math.min(n.length, o + 1));
+        var rect = r.getClientRects()[0] || r.getBoundingClientRect();
+        if (rect && rect.height) return rect.top + rect.height / 2;
+        break;
+      }
+      seen += n.length;
+    }
+    var pr = p.getBoundingClientRect();
+    return pr.top + pr.height * frac;
+  }
+
+  function targetY() {
+    var vh = window.innerHeight;
+    if (follow.anchor) {
+      var ar = follow.anchor.getBoundingClientRect();
+      return window.pageYOffset + ar.top + ar.height / 2 - vh * 0.45;
+    }
+    if (!follow.p) return null;
+    var pos;
+    var rate = store.settings.rate || 1;
+    if (follow.bAt >= follow.at && follow.bAt) {
+      pos = follow.base + follow.bChar;
+    } else {
+      var secs = (performance.now() - follow.at) / 1000;
+      pos = follow.base + Math.min(follow.len, secs * 14.5 * rate);
+    }
+    return window.pageYOffset + textPoint(follow.p, pos / follow.total) - vh * LINE;
+  }
+
+  function glide() {
+    raf = null;
+    if (!playing && !follow.anchor) return;
+    var t = targetY();
+    if (t !== null) {
+      t = Math.max(0, Math.min(t, document.documentElement.scrollHeight - window.innerHeight));
+      var y = window.pageYOffset;
+      if (!following) {
+        // The reader scrolled back to where the voice is: pick it up again.
+        if (Math.abs(t - y) < window.innerHeight * 0.12) setFollowing(true);
+      } else {
+        if (glideY === null || Math.abs(glideY - y) > 2) glideY = y;
+        var d = t - glideY;
+        if (Math.abs(d) > 0.5) {
+          glideY += d * (Math.abs(d) > window.innerHeight ? 0.25 : 0.06);
+          ownScrollAt = performance.now();
+          window.scrollTo(0, glideY);
+        }
+      }
+    }
+    raf = requestAnimationFrame(glide);
+  }
+  function startGlide() { if (!raf && !reduceMotion) raf = requestAnimationFrame(glide); }
+
+  function setFollowing(on) {
+    following = on;
+    glideY = null;
+    followBtn.hidden = on || !playing;
+    if (on && playing) status.textContent = "Reading aloud";
+  }
+
+  function tookOver() {
+    if (playing && following && !reduceMotion) setFollowing(false);
+  }
+  window.addEventListener("wheel", tookOver, { passive: true });
+  window.addEventListener("touchmove", tookOver, { passive: true });
+  window.addEventListener("keydown", function (e) {
+    if (/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key) && e.target === document.body) tookOver();
+  });
+
   function pauseBefore(p, i) {
     if (p.classList.contains("the-name")) return 3600;
     if (p.classList.contains("end-mark")) return 4600;
@@ -179,10 +270,13 @@
     current = i;
     var p = paras[i];
     mark(i);
-    keepInView(p);
+    if (reduceMotion) keepInView(p);
     G.setPlace(i);
     status.textContent = "Reading aloud";
     var pieces = chunks(spoken(p.textContent));
+    follow.p = p; follow.anchor = null;
+    follow.total = pieces.join(" ").length || 1;
+    var base = 0;
     var hermes = !!p.closest(".voice-hermes");
     var voice = pickVoice();
     var rate = store.settings.rate || 1;
@@ -193,12 +287,19 @@
         var nxt = paras[i + 1];
         var special = nxt && (nxt.classList.contains("the-name") || nxt.classList.contains("end-mark"));
         // Bring the name (and the end) on screen first, so it appears, then is spoken.
-        if (special) { mark(-1); G.scrollToParagraph(nxt, true); }
+        if (special) { mark(-1); follow.anchor = nxt; follow.p = null; setFollowing(true); if (reduceMotion) G.scrollToParagraph(nxt, false); }
         timer = setTimeout(function () { if (my === token) speakFrom(i + 1); },
           !nxt ? 400 : special ? pauseBefore(nxt, i + 1) : pauseBefore(nxt, i + 1) / rate);
         return;
       }
-      utter = new SpeechSynthesisUtterance(pieces[k++]);
+      var piece = pieces[k++];
+      follow.base = base; follow.len = piece.length; follow.at = performance.now(); follow.bAt = 0;
+      base += piece.length + 1;
+      utter = new SpeechSynthesisUtterance(piece);
+      utter.onboundary = function (e) {
+        if (my !== token) return;
+        follow.bChar = e.charIndex; follow.bAt = performance.now();
+      };
       if (voice) { utter.voice = voice; utter.lang = voice.lang; }
       utter.rate = rate * (p.classList.contains("the-name") ? 0.8 : 1);
       utter.pitch = hermes ? 0.9 : 1;
@@ -236,6 +337,9 @@
     playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
     playBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
     document.body.classList.toggle("listening", playing);
+    G.listening = playing;
+    if (playing) startGlide();
+    followBtn.hidden = following || !playing;
   }
 
   function holdWake() {
@@ -257,6 +361,7 @@
     stopSpeech();
     // Some browsers keep a stuck queue after a page change; a resume clears it.
     try { synth.resume(); } catch (e) {}
+    setFollowing(true);
     speakFrom(i);
   }
 

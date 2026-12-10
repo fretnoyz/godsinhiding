@@ -28,7 +28,9 @@ The strand for each chapter is set in `STRANDS` at the top of `build.py`.
 
 Chapter pages have a **Listen** button that reads the text with the voice built
 into the reader's browser (nothing is sent anywhere). It highlights and follows
-each paragraph, moves the saved place along, and offers to carry on into the
+each paragraph, glides the page so the spoken line stays at a steady height
+(scroll away and it stops following until you tap "Follow the voice" or scroll back),
+moves the saved place along, and offers to carry on into the
 next chapter. Readers can choose speed, and a voice under **Aa**.
 
 If a voice mispronounces a name, add a sound-alike spelling to the `SAY` list

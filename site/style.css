@@ -409,3 +409,5 @@ body.listening .text p[data-p] { cursor: pointer; }
 @media (max-width: 600px) {
   .listen-bar .lb-status { display: none; }
 }
+.listen-bar .lb-follow { color: var(--accent); font-size: 13px; border-color: color-mix(in srgb, var(--accent) 50%, transparent); white-space: nowrap; }
+.listen-bar .lb-follow[hidden] { display: none; }
