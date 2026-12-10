@@ -1,0 +1,300 @@
+/* Gods in Hiding — reading site
+   Three worlds, three surfaces. Olympus is dark stone that cracks as the reader goes on. */
+
+:root {
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --caps: "Iowan Old Style", Palatino, Georgia, serif;
+  --measure: 34rem;
+
+  /* Gospel: lamplight on plaster */
+  --gospel-bg: #f7f1e6; --gospel-ink: #2b251f; --gospel-soft: #8a7a63; --gospel-accent: #b07a3a;
+  /* Athens: marble and olive */
+  --athens-bg: #f3f2ee; --athens-ink: #25282a; --athens-soft: #7a8070; --athens-accent: #6b7a4b;
+  /* Alexandria: linen and sea */
+  --alex-bg: #f1ebe0; --alex-ink: #2a2622; --alex-soft: #7d7466; --alex-accent: #2f5d6b;
+  /* Olympus: stone and old gold */
+  --stone: #17151b; --stone-2: #221f27; --stone-ink: #ddd5c4; --stone-soft: #8f8677; --gold: #c3a466;
+  --night: #070a14;
+}
+
+/* Lamp mode (and Auto at night): the human chapters go dark and warm. Olympus is always stone. */
+:root[data-theme="lamp"] {
+  --gospel-bg: #1c1712; --gospel-ink: #eadfca; --gospel-soft: #a8977c; --gospel-accent: #d9a35c;
+  --athens-bg: #191b1a; --athens-ink: #e2e3dc; --athens-soft: #9ea592; --athens-accent: #a3b47c;
+  --alex-bg: #181a1c; --alex-ink: #e6dfd2; --alex-soft: #a09684; --alex-accent: #6fa6b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    --gospel-bg: #1c1712; --gospel-ink: #eadfca; --gospel-soft: #a8977c; --gospel-accent: #d9a35c;
+    --athens-bg: #191b1a; --athens-ink: #e2e3dc; --athens-soft: #9ea592; --athens-accent: #a3b47c;
+    --alex-bg: #181a1c; --alex-ink: #e6dfd2; --alex-soft: #a09684; --alex-accent: #6fa6b5;
+  }
+}
+
+:root[data-size="s"] { font-size: 17px; }
+:root[data-size="m"] { font-size: 19px; }
+:root[data-size="l"] { font-size: 22px; }
+@media (max-width: 600px) {
+  :root[data-size="s"] { font-size: 16px; }
+  :root[data-size="m"] { font-size: 18px; }
+  :root[data-size="l"] { font-size: 20px; }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--serif);
+  line-height: 1.68;
+  background: var(--bg);
+  color: var(--ink);
+  transition: background-color .6s ease, color .6s ease;
+  overflow-x: hidden;
+}
+body.strand-gospel     { --bg: var(--gospel-bg); --ink: var(--gospel-ink); --soft: var(--gospel-soft); --accent: var(--gospel-accent); }
+body.strand-athens     { --bg: var(--athens-bg); --ink: var(--athens-ink); --soft: var(--athens-soft); --accent: var(--athens-accent); }
+body.strand-alexandria { --bg: var(--alex-bg);   --ink: var(--alex-ink);   --soft: var(--alex-soft);   --accent: var(--alex-accent); }
+body.strand-olympus    { --bg: var(--stone);     --ink: var(--stone-ink);  --soft: var(--stone-soft);  --accent: var(--gold); }
+
+a { color: var(--accent); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ------------------------------------------------------------ controls */
+.controls {
+  position: fixed; top: .8rem; right: .8rem; z-index: 50;
+  display: flex; gap: .4rem; align-items: flex-start;
+  font-size: 15px;
+}
+.ctl {
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  border: 1px solid color-mix(in srgb, var(--soft) 40%, transparent);
+  color: var(--soft); text-decoration: none;
+  padding: .35rem .7rem; border-radius: 999px; cursor: pointer;
+  opacity: .75; transition: opacity .3s;
+}
+.ctl:hover, .ctl[aria-expanded="true"] { opacity: 1; color: var(--ink); }
+body.reading .controls .ctl { opacity: .25; }
+body.reading .controls:hover .ctl { opacity: 1; }
+.settings {
+  position: absolute; top: 2.6rem; right: 0; min-width: 15rem;
+  background: var(--bg); color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--soft) 40%, transparent);
+  border-radius: .8rem; padding: .8rem; box-shadow: 0 10px 30px rgba(0,0,0,.25);
+}
+.settings .row { display: flex; align-items: center; gap: .35rem; margin: .3rem 0; }
+.settings .row span { width: 3.2rem; color: var(--soft); font-size: 14px; }
+.settings button {
+  flex: 1; background: none; border: 1px solid color-mix(in srgb, var(--soft) 35%, transparent);
+  border-radius: .45rem; padding: .3rem .4rem; cursor: pointer;
+}
+.settings button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.settings [data-size="s"] { font-size: 13px; }
+.settings [data-size="m"] { font-size: 16px; }
+.settings [data-size="l"] { font-size: 20px; }
+
+/* ------------------------------------------------------------ the ceiling of Olympus */
+.ceiling {
+  position: relative; height: 13rem; overflow: hidden;
+  background: var(--night);
+}
+.cover .ceiling { height: 58vh; min-height: 22rem; }
+.sky { position: absolute; inset: 0; opacity: 0; transition: opacity 3s ease 1s; }
+.stars { position: absolute; top: 0; left: 0; width: 2px; height: 2px; border-radius: 50%;
+  box-shadow: /*STARS1*/; }
+.stars-2 { width: 3px; height: 3px; box-shadow: /*STARS2*/; animation: twinkle 6s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: .55; } to { opacity: 1; } }
+
+.stone {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.05), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 1px, transparent 1px 5px),
+    linear-gradient(180deg, #2a2630, var(--stone-2) 70%, var(--stone));
+  transition: transform 2.6s cubic-bezier(.55,0,.85,.4), opacity 2.6s ease-in;
+}
+/* The two halves meet along a jagged seam that is invisible until the fall. */
+.stone-left  { clip-path: polygon(0 0, 52% 0, 49% 18%, 54% 37%, 48% 58%, 52% 79%, 47% 100%, 0 100%); }
+.stone-right { clip-path: polygon(52% 0, 100% 0, 100% 100%, 47% 100%, 52% 79%, 48% 58%, 54% 37%, 49% 18%); }
+.frieze {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 26px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='26'%3E%3Cpath d='M0 3H32M0 23H32M2 20V7H20V17H9V11H14' fill='none' stroke='%23c3a466' stroke-width='1.4' opacity='.7'/%3E%3C/svg%3E") repeat-x,
+    linear-gradient(var(--stone), var(--stone));
+  transition: transform 2.6s cubic-bezier(.55,0,.85,.4), opacity 2s ease-in;
+}
+.cracks { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cracks .crack { display: none; }
+.cracks .crack.on { display: inline; }
+.cracks path {
+  fill: none; stroke: rgba(0,0,0,.75); stroke-width: 1.3; vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 1px 0 rgba(255,240,210,.14));
+}
+.cracks .crack.fresh path { stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw 2.4s ease-out .6s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* Fallen: the stones have come down and the mortal sky shows through. Permanent once it happens. */
+:root.broken .stone-left  { transform: translate(-10%, 130%) rotate(-9deg); opacity: 0; }
+:root.broken .stone-right { transform: translate(9%, 140%) rotate(7deg); opacity: 0; }
+:root.broken .frieze { transform: translateY(160%) rotate(1.5deg); opacity: 0; }
+:root.broken .sky { opacity: 1; }
+:root.broken body.strand-olympus { --bg: var(--night); }
+:root.broken body.strand-olympus::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  background: radial-gradient(ellipse at 50% -10%, rgba(120,140,200,.12), transparent 60%);
+}
+:root.broken body.strand-olympus .night-sky { opacity: .55; }
+.night-sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 4s ease 1.5s; }
+
+/* The fall itself, played over the page at the moment it happens in chapter 14. */
+.falling { position: fixed; inset: 0 0 auto 0; height: 45vh; z-index: 40; pointer-events: none; }
+.falling .stone, .falling .frieze { transition-duration: 3.2s; }
+.falling.go .stone-left  { transform: translate(-14%, 260%) rotate(-12deg); opacity: 0; }
+.falling.go .stone-right { transform: translate(12%, 280%) rotate(10deg); opacity: 0; }
+.falling.go .frieze { transform: translateY(900%) rotate(3deg); opacity: 0; }
+.shake { animation: shake .9s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes shake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(2px, 1px, 0); }
+  30%, 50%, 70% { transform: translate3d(-3px, -1px, 0); }
+  40%, 60% { transform: translate3d(3px, 1px, 0); }
+}
+
+/* Thin rules for the human worlds; the Gospel chapters have none at all. */
+.rule { height: 7rem; }
+.rule-athens {
+  background:
+    linear-gradient(var(--athens-accent), var(--athens-accent)) center 5.2rem / 6rem 1px no-repeat;
+  opacity: .8; padding-top: 4.7rem;
+}
+.rule-athens::after {
+  content: ""; display: block; margin: 0 auto; width: 1rem; height: 1rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 2C14 6 14 14 10 18C6 14 6 6 10 2Z' fill='%236b7a4b'/%3E%3C/svg%3E") center/contain no-repeat;
+  background-color: var(--bg); box-shadow: 0 0 0 .35rem var(--bg);
+}
+.rule-alexandria {
+  background:
+    repeating-linear-gradient(90deg, var(--alex-accent) 0 1px, transparent 1px 5px) center 5.1rem / 8rem 3px no-repeat;
+  opacity: .55;
+}
+.rule-gospel { height: 6rem; }
+
+/* ------------------------------------------------------------ chapter titles */
+.chapter-head .titles { text-align: center; padding: 2.2rem 1.2rem .5rem; }
+.chapter-label {
+  margin: 0; font-variant: small-caps; letter-spacing: .22em; text-transform: lowercase;
+  color: var(--soft); font-size: .9rem;
+}
+.chapter-head h1 {
+  margin: .4rem 0 0; font-weight: normal; font-size: 2.1rem; line-height: 1.2; letter-spacing: .01em;
+}
+.place { margin: .6rem 0 0; color: var(--accent); font-size: .85rem; letter-spacing: .3em; text-transform: uppercase; }
+body.strand-olympus .chapter-head h1 { color: #efe6d2; letter-spacing: .04em; }
+
+/* ------------------------------------------------------------ text */
+.text { max-width: var(--measure); margin: 2.5rem auto 0; padding: 0 1.4rem; hyphens: auto; -webkit-hyphens: auto; }
+.text p { margin: 0 0 1.05em; text-wrap: pretty; }
+.section-break { text-align: center; color: var(--soft); letter-spacing: .6em; margin: 2.4em 0; opacity: .7; }
+.whole-italic { color: var(--soft); }
+
+/* Hermes, wherever he speaks */
+.voice-label {
+  text-align: center; font-variant: small-caps; text-transform: lowercase; letter-spacing: .35em;
+  color: var(--gold) !important; margin-bottom: 1.6em !important; font-size: .9rem;
+}
+.voice-label::before, .voice-label::after { content: "—"; margin: 0 .8em; opacity: .5; letter-spacing: 0; }
+.voice-hermes .dictation { color: var(--gold); }
+.section.inset {
+  --ink: var(--stone-ink); --soft: var(--stone-soft); --accent: var(--gold);
+  color: var(--stone-ink);
+  background: var(--stone);
+  margin: 2.6rem calc(50% - 50vw);
+  padding: 2.6rem calc(50vw - 50% + 0rem);
+  box-shadow: inset 0 1px 0 rgba(195,164,102,.25), inset 0 -1px 0 rgba(195,164,102,.25);
+}
+.section.inset + .section-break { display: none; }
+
+.break-point { font-size: 1.45em; letter-spacing: .02em; margin: 1.6em 0 1.4em !important; }
+
+/* Returning reader */
+.resume-mark { animation: resume 5s ease-out; border-radius: .3rem; }
+@keyframes resume {
+  0%, 40% { box-shadow: -1rem 0 0 -.85rem var(--accent), 0 0 0 .6rem color-mix(in srgb, var(--accent) 12%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  100% { box-shadow: none; background: transparent; }
+}
+.resume-note {
+  position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%);
+  background: var(--bg); color: var(--soft); font-size: 15px;
+  border: 1px solid color-mix(in srgb, var(--soft) 40%, transparent); border-radius: 999px;
+  padding: .45rem 1rem; box-shadow: 0 8px 24px rgba(0,0,0,.2); z-index: 45; white-space: nowrap;
+  transition: opacity .8s;
+}
+.resume-note button { background: none; border: 0; color: var(--accent); text-decoration: underline; cursor: pointer; padding: 0 0 0 .3rem; }
+@media (max-width: 600px) { .resume-note { white-space: normal; width: calc(100% - 2rem); border-radius: 1rem; text-align: center; } }
+
+/* The last page */
+.the-name {
+  text-align: center; font-size: 2.4em; letter-spacing: .08em;
+  margin: 38vh 0 40vh !important; opacity: 0; transition: opacity 3.5s ease;
+}
+.the-name.shown { opacity: 1; }
+.section-break:has(+ .section .end-mark) { display: none; }
+.end-mark { text-align: center; color: var(--soft); letter-spacing: .3em; font-size: .85em; opacity: 0; transition: opacity 3s ease; }
+.end-mark.shown { opacity: .9; }
+
+/* ------------------------------------------------------------ navigation */
+.chapter-nav {
+  max-width: var(--measure); margin: 4rem auto 6rem; padding: 1.4rem 1.4rem 0;
+  display: flex; justify-content: space-between; gap: 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--soft) 30%, transparent);
+  font-size: .95rem;
+}
+.chapter-nav a { text-decoration: none; }
+.chapter-nav a:hover { text-decoration: underline; }
+.chapter-nav .next { font-size: 1.1rem; }
+.chapter-nav.final { justify-content: center; border: 0; opacity: 0; transition: opacity 3s ease 2s; }
+.chapter-nav.final.shown { opacity: 1; }
+
+/* ------------------------------------------------------------ cover and contents */
+.cover { position: relative; }
+.cover-titles {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 1rem; z-index: 2;
+}
+.cover h1 {
+  margin: 0; font-weight: normal; color: #f1e6cc; font-size: clamp(2.4rem, 7vw, 4.4rem);
+  letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 2px 18px rgba(0,0,0,.6);
+}
+.cover .part { margin: .8rem 0 0; color: var(--gold); letter-spacing: .32em; text-transform: uppercase; font-size: .85rem; }
+.cover-main { max-width: 30rem; margin: 0 auto; padding: 3rem 1.4rem 5rem; text-align: center; }
+.epigraph { font-style: italic; color: var(--stone-ink); font-size: 1.2rem; line-height: 1.55; margin: 0 0 2.4rem; }
+.button {
+  display: inline-block; text-decoration: none; padding: .7rem 2.2rem; border-radius: 999px;
+  border: 1px solid var(--gold); color: var(--gold); letter-spacing: .12em; transition: background .3s, color .3s;
+}
+.button.primary:hover { background: var(--gold); color: var(--stone); }
+.continue-detail { color: var(--soft); font-size: .9rem; margin: .8rem 0 0; min-height: 1.4em; }
+.toc { margin-top: 3.4rem; text-align: left; }
+.toc h2 {
+  font-weight: normal; text-align: center; font-variant: small-caps; text-transform: lowercase;
+  letter-spacing: .3em; color: var(--soft); font-size: .95rem; margin: 0 0 1.2rem;
+}
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { border-top: 1px solid rgba(195,164,102,.14); }
+.toc li:last-child { border-bottom: 1px solid rgba(195,164,102,.14); }
+.toc a { display: flex; gap: 1.1rem; padding: .62rem .2rem; color: var(--stone-ink); text-decoration: none; }
+.toc a:hover .t { color: var(--gold); }
+.toc .num { width: 1.6rem; text-align: right; color: var(--soft); font-variant-numeric: oldstyle-nums; }
+.toc li.locked a { pointer-events: none; }
+.toc li.locked .t { color: #4a4552; letter-spacing: .4em; }
+.toc li.next .t { color: var(--soft); letter-spacing: .4em; }
+.toc li.current .t::after { content: "  ·  you are here"; color: var(--gold); font-size: .8em; letter-spacing: .05em; }
+.toc li.read .num::after { content: ""; }
+.toc-note { color: var(--soft); font-size: .82rem; text-align: center; margin-top: 1.6rem; line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  .the-name, .end-mark, .chapter-nav.final { opacity: 1; }
+}

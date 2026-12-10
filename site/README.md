@@ -1,0 +1,25 @@
+# Reading site
+
+The chapter files in `part-one/` are the source. This folder turns them into a static reading site in `dist/`.
+
+```bash
+python3 site/build.py      # rebuild dist/ after any revision
+node site/serve.js         # preview at http://localhost:8765
+```
+
+`dist/` is plain HTML, CSS, and JS. It can be uploaded to any static host, such as GitHub Pages or Netlify, as is.
+
+## What the reader gets
+- **A look for each strand.** Olympus is dark stone with a gold meander frieze. The Gospel chapters are plain and lamplit. Athens is marble with an olive leaf, and Alexandria is linen with a sea-blue weave. When Hermes interrupts a human chapter (chapters 6–8), his section appears as a dark stone band.
+- **Damage.** The stone ceiling gains cracks as chapters are reached, and newly added cracks draw themselves in. When the reader reaches "The halls fell." in chapter 14, the ceiling falls and the Olympus pages turn into a night sky. They stay that way afterward, including the cover.
+- **No spoilers in the contents.** Titles appear only for chapters the reader has opened. The next chapter shows as `· · ·`, and the rest are locked.
+- **Saved place.** The site saves the exact paragraph in `localStorage` (this browser, this device; no accounts, nothing sent). On return, the reader lands on that paragraph with a soft highlight and an option to start the chapter over. The cover's button reads "Continue" and names the chapter.
+- **The ending.** "Jesus" fades in alone, then "End of Part One." There is no next-chapter button, only a quiet link back to the contents.
+- **Settings.** Three text sizes and Auto, Day, or Lamp light. Reduced-motion preferences are respected.
+
+## Markers you can use in chapters (invisible in plain markdown)
+- `*Hermes*` on its own line at the start of a section marks a Hermes section and shows his label.
+- `<!-- hermes -->` marks a Hermes section without a label.
+- `<!-- break -->` marks the next paragraph as the collapse point.
+
+The strand for each chapter is set in `STRANDS` at the top of `build.py`.
