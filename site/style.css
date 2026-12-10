@@ -298,3 +298,16 @@ body.strand-olympus .chapter-head h1 { color: #efe6d2; letter-spacing: .04em; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
   .the-name, .end-mark, .chapter-nav.final { opacity: 1; }
 }
+
+/* ------------------------------------------------------------ chapter vignettes */
+.vignette { margin: 1.6rem auto 0; width: min(15rem, 62vw); color: var(--ink); opacity: .78; }
+.vignette svg { display: block; width: 100%; height: auto; overflow: visible; }
+.vignette .a { stroke: var(--accent); }
+.vignette .f { fill: var(--accent); stroke: var(--accent); fill-opacity: .35; }
+.vignette circle.a { fill: var(--accent); }
+body.strand-olympus .vignette { color: var(--stone-ink); opacity: .7; }
+.vignette svg * { vector-effect: non-scaling-stroke; }
+@media (prefers-reduced-motion: no-preference) {
+  .vignette { animation: vignette-in 1.6s ease-out both .2s; }
+  @keyframes vignette-in { from { opacity: 0; transform: translateY(6px); } }
+}

@@ -18,6 +18,10 @@ import re
 import shutil
 from pathlib import Path
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from illustrations import vignette  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "part-one"
 SITE = ROOT / "site"
@@ -264,6 +268,7 @@ def chapter_page(ch, chapters) -> str:
     <h1>{html.escape(ch["title"])}</h1>
     {f'<p class="place">{place}</p>' if place else ''}
   </div>
+  {vignette(num)}
 </header>
 <main class="text" id="text" data-chapter="{num}">
 {ch["html"]}
