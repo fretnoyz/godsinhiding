@@ -311,3 +311,60 @@ body.strand-olympus .vignette { color: var(--stone-ink); opacity: .7; }
   .vignette { animation: vignette-in 1.6s ease-out both .2s; }
   @keyframes vignette-in { from { opacity: 0; transform: translateY(6px); } }
 }
+
+/* ------------------------------------------------------------ the map */
+.map-invite { margin: 1.4rem 0 0; font-size: .9rem; letter-spacing: .06em; }
+.map-invite a { color: var(--gold); text-decoration: none; border-bottom: 1px solid rgba(195,164,102,.35); padding-bottom: 2px; }
+.map-invite a:hover { border-bottom-color: var(--gold); }
+.controls .map-link { text-decoration: none; }
+.map-page .controls .map-link { display: none; }
+.map-head { text-align: center; padding: 3.2rem 1.2rem .6rem; }
+.map-head h1 { margin: .4rem 0 0; font-weight: normal; font-size: 2rem; color: #efe6d2; letter-spacing: .04em; }
+.map-main { max-width: 74rem; margin: 0 auto; padding: 1rem 1rem 4rem; }
+.map-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 4px;
+  box-shadow: 0 0 0 1px rgba(195,164,102,.28), 0 30px 80px rgba(0,0,0,.45); }
+.world { display: block; width: 100%; min-width: 820px; height: auto; font-family: var(--caps); }
+.map-note { text-align: center; color: var(--soft); font-style: italic; font-size: .9rem; margin-top: 1.4rem; }
+
+.world .sea { fill: #0e0c12; }
+:root.broken .world .sea { fill: #0b0d16; }
+.world .land { fill: #2d2933; stroke: rgba(195,164,102,.55); stroke-width: 1.1; stroke-linejoin: round; }
+.world .coast-bleed { fill: none; stroke: rgba(195,164,102,.22); stroke-width: 7; }
+.world text { fill: var(--stone-ink); }
+.world .place { font-size: 15px; letter-spacing: .14em; font-variant: small-caps; text-transform: lowercase; }
+.world .place.big { font-size: 20px; fill: #efe6d2; letter-spacing: .24em; }
+.world .place.small, .world .region.small { font-size: 12px; }
+.world .region { font-size: 14px; font-style: italic; fill: var(--stone-soft); opacity: .8; }
+.world .water { font-size: 22px; font-style: italic; letter-spacing: .3em; fill: var(--gold); opacity: .32; }
+.world .note { font-size: 13px; font-style: italic; fill: var(--gold); opacity: .88; }
+.world .title { font-size: 24px; fill: #efe6d2; letter-spacing: .08em; }
+.world .thin, .world .rose .thin { fill: none; stroke: rgba(195,164,102,.35); stroke-width: 1; }
+.world .place-mark circle { fill: var(--gold); }
+.world .place-mark.faint { opacity: .55; }
+.world .sight { stroke: var(--gold); stroke-opacity: .16; stroke-width: 1; stroke-dasharray: 1 5; fill: none; }
+.world .sight.east { stroke-opacity: 1; stroke-dasharray: 1 5; }
+.world .road { fill: none; stroke: var(--stone-ink); stroke-opacity: .55; stroke-width: 1.3; stroke-dasharray: 7 6; }
+.world .road.walked { stroke: var(--gold); stroke-opacity: .7; stroke-dasharray: 3 4; }
+.world .road-label { font-size: 12px; font-style: italic; fill: var(--stone-soft); }
+.world .fog ellipse { fill: #2f2b35; opacity: .75; }
+.world .olympus .mt-fill { fill: #2d2933; }
+.world .olympus .mt-line, .world .olympus .mt-hatch, .world .olympus .halls path, .world .olympus .halls-broken path { fill: none; stroke: var(--gold); stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.world .olympus .mt-hatch { stroke-opacity: .35; stroke-width: 1; }
+.world .olympus .mt-snow { fill: #ddd5c4; opacity: .75; }
+.world .olympus .cloud { fill: none; stroke: var(--stone-ink); stroke-opacity: .4; stroke-width: 1.2; stroke-linecap: round; }
+.world .olympus .halls-broken { display: none; }
+:root.broken .world .olympus .halls { display: none; }
+:root.broken .world .olympus .halls-broken { display: inline; }
+.world .bethlehem .star { stroke: #f3e2b0; stroke-width: 1.6; stroke-linecap: round; fill: none; }
+.world .bethlehem circle { fill: #f3e2b0; }
+.world .rose circle { fill: none; stroke: var(--gold); stroke-opacity: .6; }
+.world .rose path { stroke: var(--gold); stroke-opacity: .6; fill: none; }
+.world .rose .needle { fill: var(--gold); fill-opacity: .7; }
+.world .rose .tiny-mt { fill: var(--gold); fill-opacity: .5; }
+.world .off { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .world .fog { animation: fog-drift 14s ease-in-out infinite alternate; }
+  @keyframes fog-drift { from { transform: translate(-6px, 3px); } to { transform: translate(6px, -3px); } }
+  .world .bethlehem .star { animation: star-breathe 5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+  @keyframes star-breathe { from { opacity: .7; } to { opacity: 1; } }
+}

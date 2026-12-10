@@ -21,6 +21,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from illustrations import vignette  # noqa: E402
+from map import map_svg  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "part-one"
@@ -230,6 +231,7 @@ def page(title: str, body: str, body_class: str, depth: int, extra_head: str = "
 SETTINGS = """
 <div class="controls">
   <a class="ctl home" href="{up}index.html" aria-label="Contents">Contents</a>
+  <a class="ctl map-link" href="{up}map.html">Map</a>
   <button class="ctl" id="settings-toggle" aria-expanded="false" aria-controls="settings">Aa</button>
   <div class="settings" id="settings" hidden>
     <div class="row"><span>Text</span>
@@ -305,6 +307,7 @@ def index_page(chapters) -> str:
     <a class="button primary" id="continue" href="chapters/{chapters[0]["file"]}">Begin</a>
     <p class="continue-detail" id="continue-detail"></p>
   </div>
+  <p class="map-invite"><a href="map.html">The world, as the gods saw it</a></p>
   <section class="toc" aria-labelledby="toc-h">
     <h2 id="toc-h">Contents</h2>
     <ol>
@@ -316,6 +319,23 @@ def index_page(chapters) -> str:
 <script>window.GIH_CHAPTERS = {json.dumps(meta)};</script>
 """
     return page(BOOK_TITLE, body, "index strand-olympus", 0)
+
+
+def map_page() -> str:
+    body = f"""
+{SETTINGS.format(up="")}
+<header class="map-head">
+  <p class="chapter-label">Hermes’s map</p>
+  <h1>The World, as We Saw It</h1>
+</header>
+<main class="map-main">
+  <div class="map-scroll" id="map-scroll">
+{map_svg()}
+  </div>
+  <p class="map-note" id="map-note">Places and notes appear on the map as you reach them in the story.</p>
+</main>
+"""
+    return page(f"The Map · {BOOK_TITLE}", body, "map-page strand-olympus", 0)
 
 
 def build():
@@ -336,6 +356,7 @@ def build():
     for ch in chapters:
         (OUT / "chapters" / ch["file"]).write_text(chapter_page(ch, chapters), encoding="utf-8")
     (OUT / "index.html").write_text(index_page(chapters), encoding="utf-8")
+    (OUT / "map.html").write_text(map_page(), encoding="utf-8")
 
     css = (SITE / "style.css").read_text(encoding="utf-8")
     css = css.replace("/*STARS1*/", star_shadows(160, 1)).replace("/*STARS2*/", star_shadows(60, 2))

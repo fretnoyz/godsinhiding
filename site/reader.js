@@ -242,4 +242,21 @@
       }
     }
   }
+
+  // ---------------------------------------------------------------- the map
+  var world = document.querySelector("svg.world");
+  if (world) {
+    var reached = store.maxCh || 0;
+    world.querySelectorAll("[data-ch], [data-until]").forEach(function (el) {
+      var from = parseInt(el.getAttribute("data-ch") || "0", 10);
+      var until = el.getAttribute("data-until");
+      var on = reached >= from && !(until && reached >= parseInt(until, 10));
+      el.classList.toggle("off", !on);
+    });
+    var note = document.getElementById("map-note");
+    if (note && reached >= 15 && store.finished) note.textContent = "Everything he was willing to draw.";
+    else if (note && reached === 0) note.textContent = "Begin the story and the map fills in as you read.";
+    var sc = document.getElementById("map-scroll");
+    if (sc && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) * 0.45;
+  }
 })();
