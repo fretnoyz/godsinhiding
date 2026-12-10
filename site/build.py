@@ -280,7 +280,8 @@ def chapter_page(ch, chapters) -> str:
   Picking up where you left off. <button id="from-start">Start the chapter from the beginning</button>
 </div>
 """
-    return page(f'{ch["title"]} · {BOOK_TITLE}', body, f"chapter strand-{strand}", 1)
+    return page(f'{ch["title"]} · {BOOK_TITLE}', body, f"chapter strand-{strand}", 1,
+                '<script defer src="../assets/listen.js"></script>')
 
 
 def index_page(chapters) -> str:
@@ -362,6 +363,7 @@ def build():
     css = css.replace("/*STARS1*/", star_shadows(160, 1)).replace("/*STARS2*/", star_shadows(60, 2))
     (OUT / "assets" / "style.css").write_text(css, encoding="utf-8")
     shutil.copy(SITE / "reader.js", OUT / "assets" / "reader.js")
+    shutil.copy(SITE / "listen.js", OUT / "assets" / "listen.js")
     print(f"Built {len(chapters)} chapters into {OUT}")
 
 

@@ -23,3 +23,13 @@ node site/serve.js         # preview at http://localhost:8765
 - `<!-- break -->` marks the next paragraph as the collapse point.
 
 The strand for each chapter is set in `STRANDS` at the top of `build.py`.
+
+## Read aloud
+
+Chapter pages have a **Listen** button that reads the text with the voice built
+into the reader's browser (nothing is sent anywhere). It highlights and follows
+each paragraph, moves the saved place along, and offers to carry on into the
+next chapter. Readers can choose speed, and a voice under **Aa**.
+
+If a voice mispronounces a name, add a sound-alike spelling to the `SAY` list
+at the top of `site/listen.js`.

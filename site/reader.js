@@ -149,6 +149,22 @@
       }, 300);
     }, { passive: true });
 
+    // Shared with listen.js, so read-aloud moves the same saved place.
+    window.GIH = {
+      store: store, save: save, paras: paras, chapter: num, total: total,
+      scrollToParagraph: scrollToParagraph, currentParagraph: currentParagraph,
+      setPlace: function (idx) {
+        store.pos[num] = idx;
+        store.last = { ch: num, p: idx };
+        save();
+      },
+      finishChapter: function () {
+        store.done[num] = true;
+        if (num < total) store.last = { ch: num + 1, p: store.pos[num + 1] || 0 };
+        save();
+      }
+    };
+
     // Chapter 14: the moment the halls fall.
     var breakPoint = text.querySelector(".break-point");
     if (breakPoint && "IntersectionObserver" in window) {

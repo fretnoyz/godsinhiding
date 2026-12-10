@@ -368,3 +368,44 @@ body.strand-olympus .vignette { color: var(--stone-ink); opacity: .7; }
   .world .bethlehem .star { animation: star-breathe 5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
   @keyframes star-breathe { from { opacity: .7; } to { opacity: 1; } }
 }
+
+/* ------------------------------------------------------------ read aloud */
+.listen-ctl[aria-pressed="true"] { color: var(--accent); opacity: 1 !important; }
+body.listening .controls .ctl { opacity: .6; }
+.text p.speaking {
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  box-shadow: 0 0 0 .5rem color-mix(in srgb, var(--accent) 11%, transparent);
+  border-radius: .25rem; transition: background .6s, box-shadow .6s;
+}
+body.listening .text p[data-p] { cursor: pointer; }
+.listen-bar {
+  position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 46;
+  background: var(--bg); color: var(--ink); font-size: 15px;
+  border: 1px solid color-mix(in srgb, var(--soft) 40%, transparent); border-radius: 1.2rem;
+  padding: .4rem .5rem; box-shadow: 0 10px 30px rgba(0,0,0,.28);
+  max-width: calc(100% - 1.6rem);
+}
+.listen-bar[hidden] { display: none; }
+.listen-bar .lb-main { display: flex; align-items: center; gap: .5rem; }
+.listen-bar button {
+  background: none; color: inherit; border: 1px solid transparent; border-radius: 999px;
+  padding: .3rem .55rem; cursor: pointer; font: inherit;
+}
+.listen-bar .lb-play {
+  width: 2.3rem; height: 2.3rem; padding: 0; display: grid; place-items: center;
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent); color: var(--accent);
+}
+.listen-bar .lb-status { color: var(--soft); font-style: italic; min-width: 7.5rem; font-size: 14px; }
+.listen-bar .lb-rates { display: flex; gap: .1rem; }
+.listen-bar .lb-rates button { font-size: 13px; color: var(--soft); padding: .25rem .45rem; }
+.listen-bar .lb-rates button[aria-pressed="true"] { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+.listen-bar .lb-close { color: var(--soft); }
+.listen-bar .lb-next { text-align: center; padding: .5rem .6rem .3rem; color: var(--soft); font-style: italic; }
+.listen-bar .lb-next a { color: var(--accent); font-style: normal; margin-left: .3rem; }
+.settings .voice-row select {
+  flex: 1; min-width: 0; font: inherit; font-size: 13px; color: var(--ink); background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--soft) 35%, transparent); border-radius: .45rem; padding: .3rem;
+}
+@media (max-width: 600px) {
+  .listen-bar .lb-status { display: none; }
+}
