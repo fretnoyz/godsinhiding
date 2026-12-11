@@ -52,6 +52,8 @@ The builder stood in the doorway for a moment looking at it all. She saw his fac
 He swept the corner nearest the manger with a bundle of brush. He shifted the goats. He spread fresh straw, and his cloak over the straw, and hers over that. He got the lamp lit from the fire in the room above and set it on a ledge in the rock where it would not be knocked over. He brought water, two jars of it, and set one by the fire to warm. He did all of it without hurrying and without stopping, and she sat on an upturned basket by the wall and watched him, and when the next pain came she held on to the edge of the basket and watched him through it.
 
 ---
+<!-- door -->
+
 
 It was a long labor. They usually are, the first time.
 

@@ -98,6 +98,8 @@ I knew then what he wanted the answer to be. A little power. A border. A matter 
 I went.
 
 ---
+<!-- door -->
+
 
 You will want to know what I found, and I will tell you, but you must understand that I found it as one finds a footprint, not as one finds the foot.
 

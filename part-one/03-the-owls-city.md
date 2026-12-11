@@ -88,6 +88,8 @@ He started to rise. "Then I'll come with — "
 "No." She put her hand on his shoulder and pressed him back down into the chair. He was a big man and he let her. "Stay with her. If she asks for me, tell her I've gone to see the lady with the bird."
 
 ---
+<!-- door -->
+
 
 The city at night belonged to the dogs and the watch and the people who had reasons. She walked fast, with her cloak over her head and a slave boy with a torch going ahead of her, up through the new Roman market where the colonnades stood empty and pale, past the gate with its marble inscription to Athena Archegetis, Leader of the People, up the long slope between the dark houses toward the black mass of the hill. The Propylaia was closed at that hour, of course. But there was a priestess's servant at the side gate who knew Aurelia and had been paid well by her before, and who looked at her face in the torchlight and said nothing at all, only opened the gate.
 

@@ -9,6 +9,7 @@ Invisible markers the build understands inside a chapter:
   *Hermes*          on its own line: this section is in Hermes's voice (shows a label)
   <!-- hermes -->   this section is in Hermes's voice (no label)
   <!-- break -->    the next paragraph is where the halls fall (chapter 14)
+  <!-- door -->     first line of a section: an Advent door opens here (see ADVENT-PLAN.md)
 """
 import html
 import json
@@ -99,10 +100,19 @@ def parse_chapter(path: Path):
     return label, title, parsed
 
 
-def render_body(num: int, sections) -> str:
+def render_segments(num: int, sections):
+    """Render a chapter as one or more Advent segments (split at <!-- door -->).
+
+    Returns [{"html", "first", "last"}]; paragraph numbers (data-p) run through the
+    whole chapter, so a place saved in a door page is the same place in the book."""
     strand = STRANDS[num]
-    out, p_index, break_next = [], 0, False
+    segments, out, p_index, break_next, seg_first = [], [], 0, False, 0
     for paras in sections:
+        if paras[0] == "<!-- door -->":
+            if out and out[-1].startswith('<div class="section-break"'):
+                out.pop()
+            segments.append({"html": "\n".join(out), "first": seg_first, "last": p_index - 1})
+            out, seg_first, paras = [], p_index, paras[1:]
         voice = "olympus" if strand == "olympus" else ""
         show_label = False
         if paras[0] == "*Hermes*":
@@ -142,7 +152,11 @@ def render_body(num: int, sections) -> str:
         out.append('<div class="section-break" aria-hidden="true">· · ·</div>')
     if out and out[-1].startswith('<div class="section-break"'):
         out.pop()
-    return "\n".join(out)
+    segments.append({"html": "\n".join(out), "first": seg_first, "last": p_index - 1})
+    return segments
+
+
+SECTION_BREAK = '\n<div class="section-break" aria-hidden="true">· · ·</div>\n'
 
 
 # ---------------------------------------------------------------- ornaments
@@ -253,13 +267,15 @@ def chapter_page(ch, chapters) -> str:
     prev_ch = chapters[num - 2] if num > 1 else None
     next_ch = chapters[num] if num < len(chapters) else None
     place = PLACES[strand]
-    nav = ['<nav class="chapter-nav" aria-label="Chapters">']
+    nav = ['<nav class="chapter-nav" aria-label="Chapters" data-end="End of the chapter." '
+           'data-next-label="Keep listening: next chapter →" data-done="End of Part One.">']
     nav.append(f'<a href="{prev_ch["file"]}" rel="prev">← Previous</a>' if prev_ch else "<span></span>")
     if next_ch:
         nav.append(f'<a href="{next_ch["file"]}" rel="next" class="next">Next chapter →</a>')
     nav.append("</nav>")
     if num == len(chapters):
-        nav = ['<nav class="chapter-nav final" aria-label="Chapters"><a href="../index.html">Return to the contents</a></nav>']
+        nav = ['<nav class="chapter-nav final" aria-label="Chapters" data-done="End of Part One.">'
+               '<a href="../index.html">Return to the contents</a></nav>']
 
     body = f"""
 {SETTINGS.format(up="../")}
@@ -308,6 +324,10 @@ def index_page(chapters) -> str:
     <a class="button primary" id="continue" href="chapters/{chapters[0]["file"]}">Begin</a>
     <p class="continue-detail" id="continue-detail"></p>
   </div>
+  <a class="advent-invite" id="advent-invite" href="advent.html" hidden>
+    {candles("candles-small")}
+    <span class="ai-text"><strong>Twenty-Four Nights</strong><span id="advent-invite-detail">The Advent calendar</span></span>
+  </a>
   <p class="map-invite"><a href="map.html">The world, as the gods saw it</a></p>
   <section class="toc" aria-labelledby="toc-h">
     <h2 id="toc-h">Contents</h2>
@@ -339,6 +359,129 @@ def map_page() -> str:
     return page(f"The Map · {BOOK_TITLE}", body, "map-page strand-olympus", 0)
 
 
+# ---------------------------------------------------------------- Advent
+
+ORDINALS = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
+            "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen"]
+
+
+def advent_doors(chapters):
+    """One door per chapter segment, in order: December 1 to 24."""
+    doors = []
+    for ch in chapters:
+        segs = ch["segments"]
+        for i, seg in enumerate(segs):
+            words = len(re.sub(r"<[^>]+>", " ", seg["html"]).split())
+            doors.append({
+                "n": len(doors) + 1, "ch": ch, "html": seg["html"],
+                "first": seg["first"], "last": seg["last"], "words": words,
+                "minutes": max(5, round(words / 150)),
+                "part": "whole" if len(segs) == 1 else ("first" if i == 0 else "second"),
+                "ends": i == len(segs) - 1,
+                "file": f"{len(doors) + 1:02d}.html",
+            })
+    assert len(doors) == 24, f"Advent needs 24 doors, the <!-- door --> markers make {len(doors)}"
+    return doors
+
+
+def candles(cls: str = "") -> str:
+    """Four Advent candles (the third is rose) around a white Christ candle. Lit by reader.js."""
+    spots = [(20, "violet", 1), (52, "violet", 2), (116, "rose", 3), (148, "violet", 4), (84, "white", 5)]
+    out = []
+    for x, colour, k in spots:
+        h = 50 if k == 5 else 40
+        y = 74 - h
+        out.append(
+            f'<g class="candle candle-{colour}" data-candle="{k}">'
+            f'<path class="flame" d="M{x} {y - 17}c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z"/>'
+            f'<line class="wick" x1="{x}" y1="{y - 3}" x2="{x}" y2="{y}"/>'
+            f'<rect class="wax" x="{x - 8}" y="{y}" width="16" height="{h}" rx="2"/></g>'
+        )
+    return (f'<svg class="candles {cls}" viewBox="0 0 168 84" role="img" aria-label="Advent candles">'
+            '<path class="greens" d="M4 78c30-8 50-6 80-2s52 6 80 0" />'
+            + "".join(out) + "</svg>")
+
+
+def door_page(d, doors) -> str:
+    ch, n = d["ch"], d["n"]
+    num, strand = ch["num"], ch["strand"]
+    place = PLACES[strand]
+    label = ch["label"] + (", continued" if d["part"] == "second" else "")
+    nav_data = (f'data-end="Door {n} closes here." data-next-label="Keep listening: door {n + 1} →" '
+                f'data-done="Door {n} closes here."')
+    if n == len(doors):
+        nav = (f'<nav class="chapter-nav final door-nav" aria-label="Doors" {nav_data}>'
+               '<a href="../advent.html">Return to the calendar</a></nav>')
+    else:
+        prev = (f'<a href="{n - 1:02d}.html" rel="prev">← Door {n - 1}</a>' if n > 1
+                else '<a href="../advent.html" rel="prev">← The calendar</a>')
+        nav = (f'<nav class="chapter-nav door-nav" aria-label="Doors" {nav_data}>{prev}'
+               f'<a href="{n + 1:02d}.html" rel="next" class="next" data-door="{n + 1}">Door {n + 1} →</a></nav>')
+    controls = SETTINGS.format(up="../").replace(
+        '<a class="ctl home" href="../index.html" aria-label="Contents">Contents</a>',
+        '<a class="ctl home" href="../advent.html" aria-label="The Advent calendar">Calendar</a>')
+    body = f"""
+{controls}
+<header class="chapter-head">
+  {ceiling(strand)}
+  <div class="titles">
+    <p class="door-label">Door {n} · December {n}</p>
+    <p class="chapter-label">{html.escape(label)}</p>
+    <h1>{html.escape(ch["title"])}</h1>
+    {f'<p class="place">{place}</p>' if place else ''}
+  </div>
+  {vignette(num) if d["part"] != "second" else ''}
+</header>
+<p class="door-ahead" id="door-ahead" hidden></p>
+<main class="text" id="text" data-chapter="{num}" data-door="{n}" data-first="{d["first"]}" data-last="{d["last"]}" data-ends="{1 if d["ends"] else 0}">
+{d["html"]}
+</main>
+{nav}
+<div class="resume-note" id="resume-note" hidden>
+  Picking up where you left off. <button id="from-start">Start the door from the beginning</button>
+</div>
+"""
+    return page(f'Door {n} · {BOOK_TITLE}', body, f"chapter door strand-{strand}", 1,
+                '<script defer src="../assets/listen.js"></script>')
+
+
+def advent_page(doors) -> str:
+    meta = [{"n": d["n"], "ch": d["ch"]["num"], "minutes": d["minutes"],
+             "title": d["ch"]["title"] + (" (continued)" if d["part"] == "second" else ""),
+             "file": "advent/" + d["file"]} for d in doors]
+    items = "\n".join(
+        f'<li><a class="door-tile future" href="advent/{d["file"]}" data-door="{d["n"]}">'
+        f'<span class="d-num">{d["n"]}</span>'
+        f'<span class="d-what">· · ·</span>'
+        f'<span class="d-time">{d["minutes"]} min</span></a></li>'
+        for d in doors
+    )
+    body = f"""
+{SETTINGS.format(up="")}
+<header class="advent-head">
+  <p class="chapter-label">{PART_TITLE.split(" · ")[0]} · An Advent calendar</p>
+  <h1>Twenty-Four Nights</h1>
+  {candles("candles-large")}
+  <p class="advent-status" id="advent-status">One door opens each night, from the first of December to Christmas Eve.</p>
+  <p class="begin"><a class="button primary" id="advent-go" href="advent/01.html" hidden>Open door 1</a></p>
+</header>
+<main class="advent-main">
+  <ol class="doors">
+{items}
+  </ol>
+  <div class="door-lock" id="door-lock" role="dialog" aria-live="polite" hidden>
+    <p id="door-lock-text">Not yet.</p>
+    <p><a id="door-lock-ahead" href="#">Read ahead anyway</a> · <button type="button" id="door-lock-close">Wait for it</button></p>
+  </div>
+  <p class="toc-note">The whole of Part One, one door a night: most take about ten minutes, to read or to listen to.
+  Missed a night? Every door that has opened stays open. Your doors are kept in this browser on this device.</p>
+  <p class="map-invite"><a href="index.html">The whole book, at your own pace</a></p>
+</main>
+<script>window.GIH_DOORS = {json.dumps(meta)};</script>
+"""
+    return page(f"Twenty-Four Nights · {BOOK_TITLE}", body, "advent-page strand-olympus", 0)
+
+
 def build():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -349,22 +492,30 @@ def build():
     for path in sorted(SRC.glob("[0-9][0-9]-*.md")):
         num = int(path.name[:2])
         label, title, sections = parse_chapter(path)
+        segments = render_segments(num, sections)
         chapters.append({
             "num": num, "label": label, "title": title, "strand": STRANDS[num],
-            "file": f"{num:02d}.html", "html": render_body(num, sections),
+            "file": f"{num:02d}.html", "segments": segments,
+            "html": SECTION_BREAK.join(seg["html"] for seg in segments),
         })
+
+    doors = advent_doors(chapters)
+    (OUT / "advent").mkdir()
 
     for ch in chapters:
         (OUT / "chapters" / ch["file"]).write_text(chapter_page(ch, chapters), encoding="utf-8")
     (OUT / "index.html").write_text(index_page(chapters), encoding="utf-8")
     (OUT / "map.html").write_text(map_page(), encoding="utf-8")
+    for d in doors:
+        (OUT / "advent" / d["file"]).write_text(door_page(d, doors), encoding="utf-8")
+    (OUT / "advent.html").write_text(advent_page(doors), encoding="utf-8")
 
     css = (SITE / "style.css").read_text(encoding="utf-8")
     css = css.replace("/*STARS1*/", star_shadows(160, 1)).replace("/*STARS2*/", star_shadows(60, 2))
     (OUT / "assets" / "style.css").write_text(css, encoding="utf-8")
     shutil.copy(SITE / "reader.js", OUT / "assets" / "reader.js")
     shutil.copy(SITE / "listen.js", OUT / "assets" / "listen.js")
-    print(f"Built {len(chapters)} chapters into {OUT}")
+    print(f"Built {len(chapters)} chapters and {len(doors)} Advent doors into {OUT}")
 
 
 if __name__ == "__main__":

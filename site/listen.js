@@ -83,7 +83,7 @@
   listenBtn.className = "ctl listen-ctl";
   listenBtn.type = "button";
   listenBtn.textContent = "Listen";
-  listenBtn.setAttribute("aria-label", "Read this chapter aloud");
+  listenBtn.setAttribute("aria-label", document.body.classList.contains("door") ? "Read this door aloud" : "Read this chapter aloud");
   if (controls && aa) controls.insertBefore(listenBtn, aa);
 
   var RATES = [0.85, 1, 1.15, 1.3];
@@ -271,7 +271,7 @@
     var p = paras[i];
     mark(i);
     if (reduceMotion) keepInView(p);
-    G.setPlace(i);
+    G.setPlace(Number(p.dataset.p));
     status.textContent = "Reading aloud";
     var pieces = chunks(spoken(p.textContent));
     follow.p = p; follow.anchor = null;
@@ -319,13 +319,15 @@
     setPlayState();
     mark(-1);
     G.finishChapter();
+    var nav = document.querySelector(".chapter-nav");
+    var words = (nav && nav.dataset) || {};
     var nextLink = document.querySelector('.chapter-nav a[rel="next"]');
     status.textContent = "";
     if (nextLink) {
-      nextBox.innerHTML = 'End of the chapter. <a href="' + nextLink.getAttribute("href") +
-        '?listen=1">Keep listening: next chapter →</a>';
+      nextBox.innerHTML = (words.end || "End of the chapter.") + ' <a href="' + nextLink.getAttribute("href") +
+        '?listen=1">' + (words.nextLabel || "Keep listening: next chapter →") + "</a>";
     } else {
-      nextBox.textContent = "End of Part One.";
+      nextBox.textContent = words.done || "End of Part One.";
     }
     nextBox.hidden = false;
     releaseWake();
@@ -383,7 +385,7 @@
   function startingPoint() {
     if (current >= 0) return current;
     var p = G.currentParagraph();
-    var i = p ? Number(p.dataset.p) : 0;
+    var i = p ? paras.indexOf(p) : 0;
     // At the very top of the page, start at the beginning.
     if (window.pageYOffset < 200) i = 0;
     return i;
@@ -410,7 +412,7 @@
     var sel = window.getSelection && String(window.getSelection());
     if (sel) return;
     var p = e.target.closest("p[data-p]");
-    if (p) start(Number(p.dataset.p));
+    if (p) start(paras.indexOf(p));
   });
 
   window.addEventListener("pagehide", function () { stopSpeech(); });

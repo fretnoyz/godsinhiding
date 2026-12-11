@@ -411,3 +411,83 @@ body.listening .text p[data-p] { cursor: pointer; }
 }
 .listen-bar .lb-follow { color: var(--accent); font-size: 13px; border-color: color-mix(in srgb, var(--accent) 50%, transparent); white-space: nowrap; }
 .listen-bar .lb-follow[hidden] { display: none; }
+
+/* ------------------------------------------------------------ Advent: Twenty-Four Nights */
+.candles { display: block; margin: 0 auto; overflow: visible; }
+.candles-large { width: 11rem; margin: 1.6rem auto .4rem; }
+.candles-small { width: 3.4rem; flex: none; }
+.candles .greens { fill: none; stroke: #4f6b4a; stroke-width: 5; stroke-linecap: round; opacity: .8; }
+.candles .wax { stroke: rgba(0,0,0,.25); stroke-width: .6; }
+.candle-violet .wax { fill: #5b3f73; }
+.candle-rose .wax { fill: #c07a92; }
+.candle-white .wax { fill: #efe6d2; }
+.candles .wick { stroke: #2a2420; stroke-width: 1.4; }
+.candles .flame { fill: #f6c25e; opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transition: opacity 1.2s; }
+.candle.lit .flame { opacity: 1; filter: drop-shadow(0 0 4px rgba(246,194,94,.8)); }
+@media (prefers-reduced-motion: no-preference) {
+  .candle.lit .flame { animation: flicker 3.2s ease-in-out infinite; }
+  .candle.lit:nth-child(3n) .flame { animation-duration: 2.7s; }
+}
+@keyframes flicker { 0%,100% { transform: scale(1, 1); } 40% { transform: scale(.94, 1.06); } 70% { transform: scale(1.04, .95); } }
+
+.advent-head { text-align: center; padding: 3.2rem 1.2rem .4rem; }
+.advent-head h1 { margin: .4rem 0 0; font-weight: normal; font-size: 2.2rem; color: #efe6d2; letter-spacing: .06em; }
+.advent-status { color: var(--stone-ink); max-width: 26rem; margin: .6rem auto 1rem; line-height: 1.5; }
+.advent-main { max-width: 40rem; margin: 0 auto; padding: 1rem 1.2rem 5rem; text-align: center; }
+
+.doors { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; }
+@media (max-width: 600px) { .doors { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; } .door-tile.open .d-what { letter-spacing: .06em; } }
+.door-tile {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  aspect-ratio: 3 / 4; padding: .4rem .3rem; border-radius: 10px 10px 3px 3px; overflow: hidden;
+  text-decoration: none; color: var(--stone-ink);
+  background: var(--stone-2); border: 1px solid rgba(195,164,102,.28);
+  transition: border-color .3s, transform .3s;
+}
+.door-tile:hover { border-color: var(--gold); transform: translateY(-2px); }
+.door-tile .d-num { font-size: 1.5rem; line-height: 1; font-variant-numeric: oldstyle-nums; color: #efe6d2; }
+.door-tile .d-what { font-size: .68rem; line-height: 1.25; margin-top: .45rem; color: var(--soft); text-align: center;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.door-tile .d-time { position: absolute; bottom: .3rem; font-size: .6rem; color: var(--soft); opacity: .7; letter-spacing: .05em; }
+.door-tile.read { background: #1f1b16; border-color: rgba(195,164,102,.45); }
+.door-tile.read .d-num { color: var(--gold); }
+.door-tile.read .d-what { color: var(--stone-ink); font-style: italic; }
+.door-tile.open .d-what { color: var(--gold); letter-spacing: .12em; text-transform: uppercase; }
+.door-tile.tonight { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 22px rgba(195,164,102,.35); }
+/* What the gods cannot see yet: future doors sit in the fog from Hermes's map. */
+.door-tile.future { background: #15141a; border-color: rgba(143,134,119,.18); }
+.door-tile.future .d-num, .door-tile.future .d-time { opacity: .35; }
+.door-tile.future::after {
+  content: ""; position: absolute; inset: -20%;
+  background: radial-gradient(ellipse at 30% 40%, rgba(190,185,200,.16), transparent 60%),
+              radial-gradient(ellipse at 70% 70%, rgba(190,185,200,.12), transparent 55%);
+  filter: blur(6px); pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .door-tile.future::after { animation: fog-drift 18s ease-in-out infinite alternate; }
+  .door-tile.future:nth-child(odd)::after, li:nth-child(odd) .door-tile.future::after { animation-delay: -7s; }
+}
+@keyframes fog-drift { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+.door-lock { margin: 1.2rem auto 0; max-width: 24rem; padding: .9rem 1.2rem; border-radius: 12px;
+  background: var(--stone-2); border: 1px solid rgba(195,164,102,.3); color: var(--stone-ink); }
+.door-lock p { margin: .2rem 0; }
+.door-lock a { color: var(--gold); }
+.door-lock button { background: none; border: 0; color: var(--soft); cursor: pointer; text-decoration: underline; padding: 0; }
+
+.advent-invite {
+  display: flex; align-items: center; gap: .9rem; margin: 2.2rem auto 0; max-width: 22rem; text-align: left;
+  padding: .8rem 1.1rem; border-radius: 14px; text-decoration: none; color: var(--stone-ink);
+  background: var(--stone-2); border: 1px solid rgba(195,164,102,.3); transition: border-color .3s;
+}
+.advent-invite[hidden] { display: none; }
+.advent-invite:hover { border-color: var(--gold); }
+.advent-invite .ai-text { display: flex; flex-direction: column; line-height: 1.35; }
+.advent-invite strong { font-weight: normal; color: #efe6d2; letter-spacing: .08em; }
+.advent-invite .ai-text span { color: var(--soft); font-size: .85rem; }
+
+/* door pages */
+.door-label { margin: 0 0 .5rem; color: var(--accent); font-size: .78rem; letter-spacing: .28em; text-transform: uppercase; }
+.door-ahead { max-width: var(--measure); margin: 1.6rem auto 0; padding: 0 1.4rem; color: var(--soft); font-style: italic; text-align: center; font-size: .9rem; }
+.door-wait { color: var(--soft); font-style: italic; text-align: right; }
+.door-wait a { font-style: normal; margin-left: .3rem; }
+.name-wait { text-align: center; color: var(--soft); font-style: italic; margin-top: 3em !important; letter-spacing: .04em; }

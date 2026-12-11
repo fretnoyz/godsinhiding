@@ -60,6 +60,8 @@ It was the most he could do. It was more, perhaps, than the Law required. It was
 He decided.
 
 ---
+<!-- door -->
+
 
 He did not sleep that night. He lay on his mat on the roof, where the men of the house slept in the summer, and looked at the stars, and composed the writ in his head. It was not difficult. He had seen them before. *I release you. You are free to marry any man.* Two witnesses. He thought about which two. Not the Hanan brothers; they talked. Old Yose who kept the synagogue, perhaps. Old Yose would not talk.
 

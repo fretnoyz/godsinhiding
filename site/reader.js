@@ -20,6 +20,57 @@
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* private mode: reading still works */ }
   }
 
+  /* ---------------------------------------------------------- Advent: the date decides
+     One door a night, December 1 to 24, by this device's own clock. ?today=2027-12-05
+     pretends it is another day (kept for this tab; ?today= alone goes back to the real date). */
+  function today() {
+    try {
+      var q = location.search.match(/[?&]today=([0-9-]*)/);
+      if (q) { if (q[1]) sessionStorage.setItem("gih.today", q[1]); else sessionStorage.removeItem("gih.today"); }
+      var t = sessionStorage.getItem("gih.today");
+      if (t) { var a = t.split("-"); return new Date(+a[0], +a[1] - 1, +a[2], 20); }
+    } catch (e) {}
+    return new Date();
+  }
+  var advent = (function () {
+    var t = today(), y = t.getFullYear(), m = t.getMonth(), day = t.getDate();
+    var a = { today: t, state: "off", season: m === 0 ? y - 1 : y, opened: 0, lit: 0, christ: false };
+    if (m === 11 && day <= 24) { a.state = "advent"; a.opened = day; }
+    else if (m === 11 || (m === 0 && day <= 6)) { a.state = "christmas"; a.opened = 24; }
+    else if (m === 10 && day >= 20) { a.state = "soon"; }
+    if (m === 0 && day > 6) a.season = y;
+    if (a.state !== "off") {
+      // The four Sundays before Christmas; the fourth is the last Sunday before the 25th.
+      var wd = new Date(a.season, 11, 25).getDay();
+      var fourth = 25 - (wd === 0 ? 7 : wd);
+      [fourth - 21, fourth - 14, fourth - 7, fourth].forEach(function (d) {
+        if (new Date(a.season, 11, d) <= t) a.lit++;
+      });
+    }
+    return a;
+  })();
+  if (!store.advent || store.advent.season !== advent.season) {
+    var prevA = store.advent;
+    if (prevA && prevA.done) {
+      var count = Object.keys(prevA.done).length;
+      if (count) { store.adventPast = store.adventPast || {}; store.adventPast[prevA.season] = count; }
+    }
+    store.advent = { season: advent.season, done: {} };
+    save();
+  }
+  var doorsDone = store.advent.done;
+  advent.christ = advent.state === "christmas" || (advent.state === "advent" && advent.opened === 24 && !!doorsDone[24]);
+  function lightCandles() {
+    document.querySelectorAll("[data-candle]").forEach(function (c) {
+      var k = Number(c.dataset.candle);
+      c.classList.toggle("lit", k === 5 ? advent.christ : k <= advent.lit);
+    });
+  }
+  function opensText(n) {
+    if (advent.state === "advent" && n === advent.opened + 1) return "Door " + n + " opens tomorrow night.";
+    return "Door " + n + " opens on December " + n + ".";
+  }
+
   /* ---------------------------------------------------------- settings */
   function applySettings() {
     root.dataset.theme = store.settings.theme || "auto";
@@ -78,7 +129,28 @@
 
   /* ---------------------------------------------------------- chapter pages */
   var text = document.getElementById("text");
+  var door = text ? Number(text.dataset.door || 0) : 0;
+  var nameHeld = false;
+
+  // In Advent, door 24 keeps the name until Christmas Eve, even for those who read ahead.
+  if (door === 24 && (advent.state === "soon" || (advent.state === "advent" && advent.opened < 24))) {
+    var held = text.querySelector(".the-name");
+    if (held) {
+      nameHeld = true;
+      var wait = document.createElement("p");
+      wait.className = "name-wait";
+      wait.textContent = "The name is given on Christmas Eve.";
+      held.parentNode.insertBefore(wait, held);
+      text.querySelectorAll(".the-name, .end-mark").forEach(function (el) { el.remove(); });
+      var fin = document.querySelector(".chapter-nav.final");
+      if (fin) fin.classList.add("shown");
+    }
+  }
   var paras = text ? Array.prototype.slice.call(text.querySelectorAll("p[data-p]")) : [];
+  function paraAt(idx) {
+    for (var i = 0; i < paras.length; i++) if (Number(paras[i].dataset.p) === idx) return paras[i];
+    return null;
+  }
 
   function currentParagraph() {
     if (!paras.length) return null;
@@ -99,6 +171,9 @@
   if (text) {
     var num = Number(text.dataset.chapter);
     var total = 15;
+    var first = Number(text.dataset.first || 0);
+    var last = paras.length ? Number(paras[paras.length - 1].dataset.p) : 0;
+    var endsChapter = !door || text.dataset.ends === "1";
     if (num > store.maxCh) store.maxCh = num;
     store.last = store.last && store.last.ch === num ? store.last : { ch: num, p: store.pos[num] || 0 };
     save();
@@ -106,12 +181,13 @@
 
     // Return the reader to where they were.
     var savedP = store.pos[num] || 0;
+    var savedEl = savedP > first ? paraAt(savedP) : null;
     var note = document.getElementById("resume-note");
-    if (savedP > 0 && !location.hash && paras[savedP]) {
+    if (savedEl && !location.hash && !/[?&]listen=1/.test(location.search)) {
       if ("scrollRestoration" in history) history.scrollRestoration = "manual";
       requestAnimationFrame(function () {
-        scrollToParagraph(paras[savedP], false);
-        paras[savedP].classList.add("resume-mark");
+        scrollToParagraph(savedEl, false);
+        savedEl.classList.add("resume-mark");
         if (note) {
           note.hidden = false;
           setTimeout(function () { note.style.opacity = "0"; }, 7000);
@@ -121,7 +197,7 @@
     }
     var fromStart = document.getElementById("from-start");
     if (fromStart) fromStart.addEventListener("click", function () {
-      store.pos[num] = 0; save();
+      store.pos[num] = first; save();
       window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
       note.hidden = true;
     });
@@ -139,13 +215,8 @@
         var idx = Number(p.dataset.p);
         store.pos[num] = idx;
         var atEnd = window.innerHeight + window.pageYOffset >= document.body.scrollHeight - 80;
-        if (atEnd) {
-          store.done[num] = true;
-          store.last = num < total ? { ch: num + 1, p: store.pos[num + 1] || 0 } : { ch: num, p: idx };
-        } else {
-          store.last = { ch: num, p: idx };
-        }
-        save();
+        if (atEnd) finish(idx);
+        else { store.last = { ch: num, p: idx }; save(); }
       }, 300);
     }, { passive: true });
 
@@ -158,12 +229,47 @@
         store.last = { ch: num, p: idx };
         save();
       },
-      finishChapter: function () {
-        store.done[num] = true;
-        if (num < total) store.last = { ch: num + 1, p: store.pos[num + 1] || 0 };
-        save();
-      }
+      finishChapter: function () { finish(last); }
     };
+
+    // The end of a chapter, or of an Advent door.
+    function finish(idx) {
+      if (door && !nameHeld) {
+        doorsDone[door] = true;
+        if (door === 24 && advent.state === "advent" && advent.opened === 24) { advent.christ = true; lightCandles(); }
+      }
+      if (endsChapter) {
+        store.done[num] = true;
+        store.last = num < total ? { ch: num + 1, p: store.pos[num + 1] || 0 } : { ch: num, p: idx };
+      } else {
+        // First half of a chapter: the book picks up where the next door begins.
+        store.pos[num] = last + 1;
+        store.last = { ch: num, p: last + 1 };
+      }
+      save();
+    }
+
+    // Door pages: is the next door open yet, and is this one?
+    if (door) {
+      var ahead = document.getElementById("door-ahead");
+      if (ahead && door > advent.opened) {
+        ahead.textContent = "You are reading ahead. " + opensText(door);
+        ahead.hidden = false;
+      }
+      var nextA = document.querySelector('.door-nav a[rel="next"]');
+      if (nextA) {
+        var nd = Number(nextA.dataset.door);
+        if (nd > advent.opened) {
+          var navEl = nextA.parentNode;
+          var waitEl = document.createElement("span");
+          waitEl.className = "door-wait";
+          waitEl.innerHTML = opensText(nd) +
+            ' <a href="' + nextA.getAttribute("href") + '">Read ahead</a>';
+          navEl.replaceChild(waitEl, nextA);
+          navEl.dataset.done = "Door " + door + " closes here. " + opensText(nd);
+        }
+      }
+    }
 
     // Chapter 14: the moment the halls fall.
     var breakPoint = text.querySelector(".break-point");
@@ -201,7 +307,9 @@
       var reveal = function () {
         if (shown) return; shown = true;
         name.classList.add("shown");
-        store.done[num] = true; store.finished = true; save();
+        store.done[num] = true; store.finished = true;
+        if (door) { doorsDone[door] = true; advent.christ = advent.christ || advent.state === "advent"; lightCandles(); }
+        save();
         setTimeout(function () { if (end) end.classList.add("shown"); }, reduceMotion ? 0 : 4500);
         setTimeout(function () { if (finalNav) finalNav.classList.add("shown"); }, reduceMotion ? 0 : 6500);
       };
@@ -257,6 +365,80 @@
           : ch.label;
       }
     }
+  }
+
+  /* ---------------------------------------------------------- Advent: the calendar */
+  lightCandles();
+  var doorList = window.GIH_DOORS;
+  if (doorList) {
+    var firstUnread = 0;
+    for (var d = 1; d <= advent.opened; d++) if (!doorsDone[d]) { firstUnread = d; break; }
+    var lock = document.getElementById("door-lock");
+    document.querySelectorAll(".door-tile").forEach(function (a) {
+      var n = Number(a.dataset.door), info = doorList[n - 1];
+      var what = a.querySelector(".d-what");
+      a.classList.remove("future");
+      if (doorsDone[n]) {
+        a.classList.add("read");
+        what.textContent = info.title;
+        a.setAttribute("aria-label", "Door " + n + ", read: " + info.title);
+      } else if (n <= advent.opened) {
+        a.classList.add("open");
+        var tonight = advent.state === "advent" && n === advent.opened;
+        if (tonight) a.classList.add("tonight");
+        what.textContent = tonight ? "Tonight" : "Open";
+        a.setAttribute("aria-label", "Door " + n + (tonight ? ", tonight’s door" : ", open"));
+      } else {
+        a.classList.add("future");
+        what.textContent = "Dec " + n;
+        a.setAttribute("aria-label", "Door " + n + ", opens December " + n);
+        a.addEventListener("click", function (e) {
+          e.preventDefault();
+          document.getElementById("door-lock-text").textContent = "Not yet. " + opensText(n);
+          document.getElementById("door-lock-ahead").href = info.file;
+          lock.hidden = false;
+          lock.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+        });
+      }
+    });
+    var lockClose = document.getElementById("door-lock-close");
+    if (lockClose) lockClose.addEventListener("click", function () { lock.hidden = true; });
+
+    var status = document.getElementById("advent-status");
+    var go = document.getElementById("advent-go");
+    var behind = firstUnread ? advent.opened - firstUnread : 0;
+    function goTo(n, label) { go.href = doorList[n - 1].file; go.textContent = label; go.hidden = false; }
+    if (advent.state === "advent") {
+      if (firstUnread === advent.opened) {
+        status.textContent = advent.opened === 24 ? "Christmas Eve. The last door is open." : "Door " + advent.opened + " is open tonight.";
+        goTo(firstUnread, "Open tonight’s door");
+      } else if (firstUnread) {
+        status.textContent = "Door " + advent.opened + " is open tonight. " +
+          (behind === 1 ? "One door before it is waiting for you." : behind + " doors before it are waiting for you.");
+        goTo(firstUnread, "Open door " + firstUnread);
+      } else {
+        status.textContent = advent.opened === 24 ? "Every door is open, and you have read them all." : "You are up to date. " + opensText(advent.opened + 1);
+      }
+    } else if (advent.state === "christmas") {
+      status.textContent = "Christmas. All twenty-four doors are open.";
+      if (firstUnread) goTo(firstUnread, "Open door " + firstUnread);
+    } else if (advent.state === "soon") {
+      var days = Math.ceil((new Date(advent.season, 11, 1) - new Date(advent.today.getFullYear(), advent.today.getMonth(), advent.today.getDate())) / 864e5);
+      status.textContent = "The first door opens on the first of December" + (days > 1 ? ", in " + days + " days." : ", tomorrow.");
+    } else {
+      var past = store.adventPast && store.adventPast[advent.season - 1];
+      status.textContent = "The doors open again on the first of December. Until then, the whole book is open." +
+        (past ? " Last Advent you read " + past + " of the 24 doors." : "");
+    }
+  }
+
+  var invite = document.getElementById("advent-invite");
+  if (invite && advent.state !== "off") {
+    var det = document.getElementById("advent-invite-detail");
+    det.textContent = advent.state === "soon" ? "An Advent calendar: the first door opens on December 1"
+      : advent.state === "christmas" ? "The Advent calendar: every door is open"
+      : "The Advent calendar: door " + advent.opened + " is open tonight";
+    invite.hidden = false;
   }
 
   // ---------------------------------------------------------------- the map

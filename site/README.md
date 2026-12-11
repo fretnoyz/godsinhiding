@@ -21,6 +21,7 @@ node site/serve.js         # preview at http://localhost:8765
 - `*Hermes*` on its own line at the start of a section marks a Hermes section and shows his label.
 - `<!-- hermes -->` marks a Hermes section without a label.
 - `<!-- break -->` marks the next paragraph as the collapse point.
+- `<!-- door -->` as the first line of a section starts a new Advent door there. The build insists on exactly 24 doors.
 
 The strand for each chapter is set in `STRANDS` at the top of `build.py`.
 
@@ -35,3 +36,16 @@ next chapter. Readers can choose speed, and a voice under **Aa**.
 
 If a voice mispronounces a name, add a sound-alike spelling to the `SAY` list
 at the top of `site/listen.js`.
+
+## Advent: Twenty-Four Nights
+`advent.html` is an Advent calendar. Each door is one evening's reading, about ten minutes, and the doors are pages under `advent/`. The split points are listed in `ADVENT-PLAN.md`, and the `<!-- door -->` markers in the chapters set them.
+
+- One door opens each night from December 1 to 24, by the reader's own device clock.
+- Doors that haven't opened yet are fogged. Clicking one says when it opens, and offers "Read ahead anyway".
+- Every door that has opened stays open, so latecomers can catch up.
+- Doors stay open through Epiphany, January 6. After that the calendar rests until December 1.
+- In December, Advent, and through Christmas, the cover shows a link to the calendar.
+- The four candles light on the real Advent Sundays. The white candle lights on Christmas Eve, once door 24 is read.
+- Door 24 holds back the name until December 24, even for someone reading ahead.
+- Reading a door also moves the reader's place in the book. Paragraph numbers are shared, so the two stay in step.
+- To try any date, add `?today=2027-12-14` to any page. It applies to that browser tab only, and `?today=` returns to the real date.

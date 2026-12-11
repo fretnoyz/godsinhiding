@@ -66,6 +66,8 @@ She closed her eyes.
 And she told him.
 
 ---
+<!-- door -->
+
 
 It took a long time. She told it badly, out of order, going back to put things in that she had left out. The lane behind the dyer's shop. The doorway she had stood in. The laugh. The first woman at the well — she named her; she had never named her, even to herself — and what she had said to her, word for word, because she remembered it word for word, every word, as if it had been cut into her. The betrothal broken at the new moon. The cousin from Rhodes. The shop sold. The family gone.
 

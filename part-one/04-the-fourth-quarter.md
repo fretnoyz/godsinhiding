@@ -74,6 +74,8 @@ By then the dyer had sold his shop. By then the whole family had gone — to Cyr
 Shoshanna had never told anyone, not even Eleazar, that the first woman at the well had heard it from her.
 
 ---
+<!-- door -->
+
 
 She knew the Law. She had been taught it the way girls in the Delta were taught it, which is to say by listening — in the women's gallery of the great synagogue, where the building was so vast that a man had to stand on a platform in the middle and wave a cloth so that the congregation in the far aisles would know when to say *Amen*; and at her mother's table on the Sabbath; and in the Greek translation her father had read from aloud on winter evenings, the one the seventy elders had made, he said, each in his own room, and each come out with the same words.
 
