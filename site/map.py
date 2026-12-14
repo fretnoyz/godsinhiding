@@ -215,6 +215,14 @@ def map_svg() -> str:
   <text class="place" x="{bx - 4}" y="{by + 24}" text-anchor="end">Bethlehem</text>
 </g>""")
 
+    # Epiphany: the strangers' road, in someone else's ink, from off the edge of his world into the fog
+    out.append("""<g class="strangers" data-epiphany="1">
+  <path class="road strangers-road" d="M1004 452 C994 480 990 520 992 560 S990 620 966 660"/>
+  <path class="strangers-end" d="M958 660 L972 664"/>
+  <text class="note strangers-note" x="992" y="404" text-anchor="end"><tspan x="992" dy="0">Not my road.</tspan><tspan x="992" dy="15">I did not draw this.</tspan></text>
+  <text class="road-label strangers-label" x="996" y="440" text-anchor="end">from the east</text>
+</g>""")
+
     out.append(mountain(ox, oy))
 
     for key, x, y, lines, ch, until in NOTES:

@@ -491,3 +491,20 @@ body.listening .text p[data-p] { cursor: pointer; }
 .door-wait { color: var(--soft); font-style: italic; text-align: right; }
 .door-wait a { font-style: normal; margin-left: .3rem; }
 .name-wait { text-align: center; color: var(--soft); font-style: italic; margin-top: 3em !important; letter-spacing: .04em; }
+
+/* ------------------------------------------------------------ the Twelve Nights */
+.nights-h { margin: 2.6rem 0 0; font-weight: normal; font-variant: small-caps; text-transform: lowercase;
+  letter-spacing: .24em; color: var(--gold); font-size: 1rem; }
+.nights-note { color: var(--soft); font-size: .88rem; margin: .4rem auto .2rem; max-width: 26rem; }
+.doors.nights { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.doors.nights .door-tile { aspect-ratio: 4 / 5; }
+.doors.nights .d-num { font-size: 1.2rem; }
+@media (max-width: 600px) { .doors.nights { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.door-tile.star-tile .d-num { color: var(--gold); }
+.door-tile.star-tile.future .d-num { opacity: .55; }
+
+/* Epiphany on Hermes's map: someone else's ink */
+.world .strangers-road { stroke: #8fb0d8; stroke-opacity: .85; stroke-dasharray: none; stroke-width: 1.6; }
+.world .strangers-end { stroke: #8fb0d8; stroke-width: 1.6; }
+.world .strangers-note { fill: #a9c2e2; }
+.world .strangers-label { fill: #8fb0d8; }

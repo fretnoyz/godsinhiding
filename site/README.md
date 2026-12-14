@@ -49,3 +49,13 @@ at the top of `site/listen.js`.
 - Door 24 holds back the name until December 24, even for someone reading ahead.
 - Reading a door also moves the reader's place in the book. Paragraph numbers are shared, so the two stay in step.
 - To try any date, add `?today=2027-12-14` to any page. It applies to that browser tab only, and `?today=` returns to the real date.
+
+## The Twelve Nights
+After Christmas Eve the calendar keeps going. It offers one short reading a night from Christmas Day, the first day of Christmas, through January 5, Twelfth Night, and finishes with an Epiphany reading on January 6.
+
+- **Where the texts live:** `twelve-nights/NN-*.md`, using the same markers as the chapters.
+- **Where they're published:** `dist/nights/`.
+- **Strands:** each night's strand is set in `NIGHT_STRANDS` in `build.py`.
+- **The book is untouched:** the nights keep their own saved place, so reading them doesn't move your place in the book.
+- **The map:** reading the Epiphany night adds the strangers' road to the map, drawn in a different ink.
+- **The plan:** see `TWELVE-NIGHTS-PLAN.md`.

@@ -80,6 +80,17 @@
     if (k === 12) return "Twelfth Night, the last of the twelve days of Christmas. Every door stays open until Epiphany.";
     return "The " + DAYS[k - 1] + " day of Christmas. Every door stays open until Epiphany.";
   }
+  // The Twelve Nights: night k opens on the k-th day of Christmas (night 13 is Epiphany).
+  var MONTHS_NIGHTS = function (k) { return k <= 7 ? "December " + (24 + k) : "January " + (k - 7); };
+  function nightOpen(k) { return advent.state === "christmas" && christmasDay() >= k; }
+  function nightName(k) { return k === 13 ? "The Epiphany night" : "Night " + k; }
+  function nightOpensText(k) {
+    if (advent.state === "christmas" && christmasDay() === k - 1) return nightName(k) + " opens tomorrow.";
+    return nightName(k) + " opens on " + MONTHS_NIGHTS(k) + ".";
+  }
+  store.advent.nights = store.advent.nights || {};
+  var nightsDone = store.advent.nights;
+
   function opensText(n) {
     if (advent.state === "advent" && n === advent.opened + 1) return "Door " + n + " opens tomorrow night.";
     return "Door " + n + " opens on December " + n + ".";
@@ -144,6 +155,7 @@
   /* ---------------------------------------------------------- chapter pages */
   var text = document.getElementById("text");
   var door = text ? Number(text.dataset.door || 0) : 0;
+  var night = text ? Number(text.dataset.night || 0) : 0;
   var nameHeld = false;
 
   // In Advent, door 24 keeps the name until Christmas Eve, even for those who read ahead.
@@ -183,15 +195,22 @@
   }
 
   if (text) {
-    var num = Number(text.dataset.chapter);
+    // A night of the Twelve Nights is not a chapter: it keeps its own place and leaves the book's alone.
+    var book = !night;
+    var num = night ? "n" + night : Number(text.dataset.chapter);
     var total = 15;
     var first = Number(text.dataset.first || 0);
     var last = paras.length ? Number(paras[paras.length - 1].dataset.p) : 0;
     var endsChapter = !door || text.dataset.ends === "1";
-    if (num > store.maxCh) store.maxCh = num;
-    store.last = store.last && store.last.ch === num ? store.last : { ch: num, p: store.pos[num] || 0 };
+    if (book) {
+      if (num > store.maxCh) store.maxCh = num;
+      store.last = store.last && store.last.ch === num ? store.last : { ch: num, p: store.pos[num] || 0 };
+      showCracks();
+    } else {
+      root.classList.add("broken");  // every night comes after the fall
+      if (night === 13) store.epiphany = true;
+    }
     save();
-    showCracks();
 
     // Return the reader to where they were.
     var savedP = store.pos[num] || 0;
@@ -230,7 +249,7 @@
         store.pos[num] = idx;
         var atEnd = window.innerHeight + window.pageYOffset >= document.body.scrollHeight - 80;
         if (atEnd) finish(idx);
-        else { store.last = { ch: num, p: idx }; save(); }
+        else { if (book) store.last = { ch: num, p: idx }; save(); }
       }, 300);
     }, { passive: true });
 
@@ -240,7 +259,7 @@
       scrollToParagraph: scrollToParagraph, currentParagraph: currentParagraph,
       setPlace: function (idx) {
         store.pos[num] = idx;
-        store.last = { ch: num, p: idx };
+        if (book) store.last = { ch: num, p: idx };
         save();
       },
       finishChapter: function () { finish(last); }
@@ -248,6 +267,7 @@
 
     // The end of a chapter, or of an Advent door.
     function finish(idx) {
+      if (night) { nightsDone[night] = true; store.pos[num] = 0; save(); return; }
       if (door && !nameHeld) {
         doorsDone[door] = true;
         if (door === 24 && advent.state === "advent" && advent.opened === 24) { advent.christ = true; lightCandles(); }
@@ -282,6 +302,24 @@
           navEl.replaceChild(waitEl, nextA);
           navEl.dataset.done = "Door " + door + " closes here. " + opensText(nd);
         }
+      }
+    }
+
+    // Night pages: the same, by the days of Christmas.
+    if (night) {
+      var nAhead = document.getElementById("door-ahead");
+      if (nAhead && advent.state !== "off" && !nightOpen(night)) {
+        nAhead.textContent = "You are reading ahead. " + nightOpensText(night);
+        nAhead.hidden = false;
+      }
+      var nNext = document.querySelector('.door-nav a[rel="next"]');
+      if (nNext && advent.state !== "off" && !nightOpen(Number(nNext.dataset.night))) {
+        var nn = Number(nNext.dataset.night);
+        var nWait = document.createElement("span");
+        nWait.className = "door-wait";
+        nWait.innerHTML = nightOpensText(nn) + ' <a href="' + nNext.getAttribute("href") + '">Read ahead</a>';
+        nNext.parentNode.dataset.done = nightName(night) + " closes here. " + nightOpensText(nn);
+        nNext.parentNode.replaceChild(nWait, nNext);
       }
     }
 
@@ -415,6 +453,27 @@
         });
       }
     });
+    document.querySelectorAll(".night-tile").forEach(function (a) {
+      var k = Number(a.dataset.night), what = a.querySelector(".d-what");
+      a.classList.remove("future");
+      if (nightsDone[k]) {
+        a.classList.add("read"); what.textContent = a.dataset.title;
+      } else if (nightOpen(k)) {
+        var tonightN = christmasDay() === k;
+        a.classList.add("open"); if (tonightN) a.classList.add("tonight");
+        what.textContent = tonightN ? "Tonight" : "Open";
+      } else {
+        a.classList.add("future");
+        what.textContent = (k <= 7 ? "Dec " + (24 + k) : "Jan " + (k - 7));
+        a.addEventListener("click", function (e) {
+          e.preventDefault();
+          document.getElementById("door-lock-text").textContent = "Not yet. " + nightOpensText(k);
+          document.getElementById("door-lock-ahead").href = a.getAttribute("href");
+          lock.hidden = false;
+          lock.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+        });
+      }
+    });
     var lockClose = document.getElementById("door-lock-close");
     if (lockClose) lockClose.addEventListener("click", function () { lock.hidden = true; });
 
@@ -435,7 +494,12 @@
       }
     } else if (advent.state === "christmas") {
       status.textContent = seasonText();
-      if (firstUnread) goTo(firstUnread, "Open door " + firstUnread);
+      var ck = christmasDay();
+      if (ck && !nightsDone[ck]) {
+        go.href = "nights/" + (ck < 10 ? "0" : "") + ck + ".html";
+        go.textContent = ck === 13 ? "Open the Epiphany reading" : "Open tonight’s reading";
+        go.hidden = false;
+      } else if (firstUnread) goTo(firstUnread, "Open door " + firstUnread);
     } else if (advent.state === "soon") {
       var days = Math.ceil((new Date(advent.season, 11, 1) - new Date(advent.today.getFullYear(), advent.today.getMonth(), advent.today.getDate())) / 864e5);
       status.textContent = "The first door opens on the first of December" + (days > 1 ? ", in " + days + " days." : ", tomorrow.");
@@ -450,8 +514,8 @@
   if (invite && advent.state !== "off") {
     var det = document.getElementById("advent-invite-detail");
     det.textContent = advent.state === "soon" ? "An Advent calendar: the first door opens on December 1"
-      : advent.state === "christmas" ? (christmasDay() === 13 ? "Epiphany: the last day every door is open"
-        : "The " + DAYS[christmasDay() - 1] + " day of Christmas: every door is open")
+      : advent.state === "christmas" ? (christmasDay() === 13 ? "Epiphany: the last reading is open"
+        : "The " + DAYS[christmasDay() - 1] + " day of Christmas: tonight’s reading is open")
       : "The Advent calendar: door " + advent.opened + " is open tonight";
     invite.hidden = false;
   }
@@ -466,6 +530,7 @@
       var on = reached >= from && !(until && reached >= parseInt(until, 10));
       el.classList.toggle("off", !on);
     });
+    world.querySelectorAll("[data-epiphany]").forEach(function (el) { el.classList.toggle("off", !store.epiphany); });
     var note = document.getElementById("map-note");
     if (note && reached >= 15 && store.finished) note.textContent = "Everything he was willing to draw.";
     else if (note && reached === 0) note.textContent = "Begin the story and the map fills in as you read.";
