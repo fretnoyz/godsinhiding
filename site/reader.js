@@ -66,6 +66,20 @@
       c.classList.toggle("lit", k === 5 ? advent.christ : k <= advent.lit);
     });
   }
+  // Christmas Day is the first day of Christmas, January 5 (Twelfth Night) the twelfth, January 6 Epiphany.
+  var DAYS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"];
+  function christmasDay() {
+    var t = advent.today;
+    var k = t.getMonth() === 11 ? t.getDate() - 24 : t.getDate() + 7;
+    return k >= 1 && k <= 12 ? k : (k === 13 ? 13 : 0);
+  }
+  function seasonText() {
+    var k = christmasDay();
+    if (k === 13) return "Epiphany. The last day of the season: tomorrow the doors rest until Advent.";
+    if (k === 1) return "Christmas Day, the first of the twelve days of Christmas. Every door stays open until Epiphany.";
+    if (k === 12) return "Twelfth Night, the last of the twelve days of Christmas. Every door stays open until Epiphany.";
+    return "The " + DAYS[k - 1] + " day of Christmas. Every door stays open until Epiphany.";
+  }
   function opensText(n) {
     if (advent.state === "advent" && n === advent.opened + 1) return "Door " + n + " opens tomorrow night.";
     return "Door " + n + " opens on December " + n + ".";
@@ -420,7 +434,7 @@
         status.textContent = advent.opened === 24 ? "Every door is open, and you have read them all." : "You are up to date. " + opensText(advent.opened + 1);
       }
     } else if (advent.state === "christmas") {
-      status.textContent = "Christmas. All twenty-four doors are open.";
+      status.textContent = seasonText();
       if (firstUnread) goTo(firstUnread, "Open door " + firstUnread);
     } else if (advent.state === "soon") {
       var days = Math.ceil((new Date(advent.season, 11, 1) - new Date(advent.today.getFullYear(), advent.today.getMonth(), advent.today.getDate())) / 864e5);
@@ -436,7 +450,8 @@
   if (invite && advent.state !== "off") {
     var det = document.getElementById("advent-invite-detail");
     det.textContent = advent.state === "soon" ? "An Advent calendar: the first door opens on December 1"
-      : advent.state === "christmas" ? "The Advent calendar: every door is open"
+      : advent.state === "christmas" ? (christmasDay() === 13 ? "Epiphany: the last day every door is open"
+        : "The " + DAYS[christmasDay() - 1] + " day of Christmas: every door is open")
       : "The Advent calendar: door " + advent.opened + " is open tonight";
     invite.hidden = false;
   }
